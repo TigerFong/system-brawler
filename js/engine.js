@@ -1334,23 +1334,31 @@
     const winH = window.innerHeight;
     const ratio = winW / winH;
     
-    // 以高度 720 为基准，根据屏幕实际比例动态计算需要的宽度
+    // 原有的缩放逻辑
     VH = 720;
     VW = VH * ratio;
-    
-    // 如果屏幕比较方（比如平板），限制最小宽度，防止视野变得太窄
     if (VW < 1280) {
       VW = 1280;
       VH = 1280 / ratio;
     }
-
-    // 动态设置 DOM 尺寸
     dom.stage.style.width = VW + 'px';
     dom.stage.style.height = VH + 'px';
-    
-    // 按高度等比缩放
     const s = winH / VH; 
     dom.stage.style.transform = `scale(${s})`;
+
+    // 📱 精准判断：只有【触屏设备】且【竖屏】时才显示遮罩
+    const isMobileDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+    const isPortrait = winH > winW;
+    const orientationWarning = document.getElementById('orientation-warning');
+    
+    if (orientationWarning) {
+      // 如果是手机且竖屏，就显示提示；否则强制隐藏
+      if (isMobileDevice && isPortrait) {
+        orientationWarning.style.display = 'flex';
+      } else {
+        orientationWarning.style.display = 'none';
+      }
+    }
   }
   window.addEventListener('resize', resize);
   resize();

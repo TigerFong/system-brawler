@@ -763,7 +763,7 @@ canvas.layer {
    移动端适配 (恢复固定摇杆 + 横屏提示)
    ========================================= */
 @media (max-width: 900px), (max-height: 700px) {
-  /* 强制横屏遮罩层 */
+  /* 横屏提示遮罩基础样式 */
   #orientation-warning {
     position: fixed; inset: 0; z-index: 99999;
     background: #07060f; color: #5ae8ff;

@@ -1230,7 +1230,8 @@
           bgCtx.fillStyle = '#5ae8ff'; bgCtx.fillRect(VW / 2 - 150, VH / 2 + 30, 300 * (state.qte.inputIndex / seq.length), 4);
         }
 
-        if (!state.qte.active) {
+        // 🌟 如果是手机端，就不画右下角的大招文字了
+        if (!state.qte.active && !isMobileDevice) {
           bgCtx.save(); bgCtx.font = '11px ui-monospace, monospace'; bgCtx.textAlign = 'right'; bgCtx.fillStyle = 'rgba(150, 200, 255, 0.6)';
           if (state.mode === 'hacker') {
             bgCtx.fillText('[4] 万剑归宗', VW - 26, VH - 105); bgCtx.fillText('[3] 紧急重启', VW - 26, VH - 120);
@@ -1250,9 +1251,11 @@
         const cdText = state.skillCd <= 0 ? 'READY' : state.skillCd.toFixed(1) + 's';
         const cdColor = state.skillCd <= 0 ? (isDef ? '#5ae8ff' : '#ffcc00') : 'rgba(150, 150, 150, 0.6)';
         bgCtx.fillStyle = cdColor;
-        // 如果是移动端，把文字往上提，避开摇杆
-        const isMobile = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-        bgCtx.fillText(`${skillName}  -  ${cdText}`, 24, isMobile ? VH - 100 : VH - 24);
+        // 🌟 如果是手机端，就不画左下角的 SHIFT 提示了
+        const isMobileDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+        if (!isMobileDevice) {
+          bgCtx.fillText(`${skillName}  -  ${cdText}`, 24, VH - 24);
+        }
 
         const mods = state.mods;
         if (mods.damage > 0 || mods.grab > 0 || mods.launch > 0 || mods.moveSpeed > 0 || mods.lifesteal > 0 || (mods.critRate || 0) > 0) {
@@ -1442,9 +1445,9 @@
         e.preventDefault();
         const t = e.changedTouches[0];
         joyTouchId = t.identifier;
-        const rect = joyZone.getBoundingClientRect();
-        joyCenterX = rect.left + rect.width / 2;
-        joyCenterY = rect.top + rect.height / 2;
+        // 🌟 浮空摇杆：手指按下的位置，就是摇杆的中心点
+        joyCenterX = t.clientX;
+        joyCenterY = t.clientY;
         handleJoyMove(t.clientX, t.clientY);
       });
 

@@ -791,12 +791,12 @@
   }
 
   function startGame() {
-    // 📱 手机端尝试全屏（必须在用户点击时触发）
+    // 📱 手机端强制全屏并尝试锁定横屏
     if (('ontouchstart' in window) || (navigator.maxTouchPoints > 0)) {
       const docEl = document.documentElement;
       if (docEl.requestFullscreen) docEl.requestFullscreen().catch(()=>{});
       else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
-      // 尝试锁定横屏 (部分安卓浏览器支持)
+      
       if (screen.orientation && screen.orientation.lock) {
         screen.orientation.lock('landscape').catch(()=>{});
       }
@@ -1230,8 +1230,8 @@
           bgCtx.fillStyle = '#5ae8ff'; bgCtx.fillRect(VW / 2 - 150, VH / 2 + 30, 300 * (state.qte.inputIndex / seq.length), 4);
         }
 
-        // 🌟 如果是手机端，就不画右下角的大招文字了
-        if (!state.qte.active && !isMobileDevice) {
+        // 🔄 恢复右下角文字提示
+        if (!state.qte.active) {
           bgCtx.save(); bgCtx.font = '11px ui-monospace, monospace'; bgCtx.textAlign = 'right'; bgCtx.fillStyle = 'rgba(150, 200, 255, 0.6)';
           if (state.mode === 'hacker') {
             bgCtx.fillText('[4] 万剑归宗', VW - 26, VH - 105); bgCtx.fillText('[3] 紧急重启', VW - 26, VH - 120);
@@ -1251,11 +1251,9 @@
         const cdText = state.skillCd <= 0 ? 'READY' : state.skillCd.toFixed(1) + 's';
         const cdColor = state.skillCd <= 0 ? (isDef ? '#5ae8ff' : '#ffcc00') : 'rgba(150, 150, 150, 0.6)';
         bgCtx.fillStyle = cdColor;
-        // 🌟 如果是手机端，就不画左下角的 SHIFT 提示了
+        // 🔄 恢复左下角提示，上移一点避开摇杆
         const isMobileDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-        if (!isMobileDevice) {
-          bgCtx.fillText(`${skillName}  -  ${cdText}`, 24, VH - 24);
-        }
+        bgCtx.fillText(`${skillName}  -  ${cdText}`, 24, isMobileDevice ? VH - 120 : VH - 24);
 
         const mods = state.mods;
         if (mods.damage > 0 || mods.grab > 0 || mods.launch > 0 || mods.moveSpeed > 0 || mods.lifesteal > 0 || (mods.critRate || 0) > 0) {
@@ -1445,6 +1443,7 @@
         e.preventDefault();
         const t = e.changedTouches[0];
         joyTouchId = t.identifier;
+        // 🔄 恢复固定摇杆中心点
         const rect = joyZone.getBoundingClientRect();
         joyCenterX = rect.left + rect.width / 2;
         joyCenterY = rect.top + rect.height / 2;

@@ -1250,7 +1250,9 @@
         const cdText = state.skillCd <= 0 ? 'READY' : state.skillCd.toFixed(1) + 's';
         const cdColor = state.skillCd <= 0 ? (isDef ? '#5ae8ff' : '#ffcc00') : 'rgba(150, 150, 150, 0.6)';
         bgCtx.fillStyle = cdColor;
-        bgCtx.fillText(`${skillName}  -  ${cdText}`, 24, VH - 24);
+        // 如果是移动端，把文字往上提，避开摇杆
+        const isMobile = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+        bgCtx.fillText(`${skillName}  -  ${cdText}`, 24, isMobile ? VH - 100 : VH - 24);
 
         const mods = state.mods;
         if (mods.damage > 0 || mods.grab > 0 || mods.launch > 0 || mods.moveSpeed > 0 || mods.lifesteal > 0 || (mods.critRate || 0) > 0) {
@@ -1451,18 +1453,8 @@
         if (state.isPaused) return;
 
         // 1. 如果点击的是任何 UI 元素或弹窗，直接放行交给浏览器处理
-        const isUI = e.target.closest('button') || 
-                     e.target.closest('input') || 
-                     e.target.closest('canvas') === null && e.target.closest('#stage') === null || // 不在 canvas 上
-                     e.target.closest('#title-screen') || 
-                     e.target.closest('#modal-layer') || 
-                     e.target.closest('#auth-modal') || 
-                     e.target.closest('#leaderboard-modal') || 
-                     e.target.closest('#level-modal') || 
-                     e.target.closest('#pause-screen') || 
-                     e.target.closest('#action-zone') || 
-                     e.target.closest('#qte-zone') || 
-                     e.target.closest('#joy-zone');
+        const uiSelector = 'button, input, #btn-pause, #title-screen, #modal-layer, #auth-modal, #leaderboard-modal, #level-modal, #pause-screen, #action-zone, #qte-zone, #joy-zone';
+        const isUI = e.target.closest(uiSelector);
 
         if (isUI) {
           return; // 放行，不阻止默认行为，不触发游戏逻辑

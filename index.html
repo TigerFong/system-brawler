@@ -70,27 +70,27 @@
       </div>
 
       <!-- 新手教程入口 -->
-      <div style="display: flex; gap: 20px; margin-bottom: 30px; pointer-events: auto;">
+      <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin-bottom: 20px; pointer-events: auto;">
         <div class="tutorial-btn" id="btn-tut-def" style="color:#5ae8ff; border-color:rgba(90,240,255,0.4);">▶ 卫士新手教程</div>
         <div class="tutorial-btn" id="btn-tut-hack" style="color:#ff5a7a; border-color:rgba(255,90,122,0.4);">▶ 黑客新手教程</div>
       </div>
 
       <!-- 功能按钮区 -->
-      <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-bottom: 40px; pointer-events: auto; max-width: 700px;">
+      <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-bottom: 20px; pointer-events: auto;">
         <button class="title-action-btn" id="btn-open-rules">📖 詳細玩法说明</button>
         <button class="title-action-btn" id="btn-open-upgrades">⚙️ 系统升级</button>
         <button class="title-action-btn" id="btn-open-leaderboard">🏆 排行榜</button>
         <button class="title-action-btn" id="btn-login" style="color: #5ee6a8; border-color: rgba(94,230,168,0.4);">👤 账号登录</button>
       </div>
 
-      <div class="title-start" id="btn-start" style="margin-bottom: 20px;">点击 / 按任意键 开始无尽模式</div>
-      <div class="title-start" id="btn-open-levels" style="color:#ffcc00; cursor:pointer; pointer-events:auto; margin-top: 15px; text-shadow: 0 0 15px #ffcc00; font-size: 16px;">
+      <div class="title-start" id="btn-start" style="margin-bottom: 10px;">点击 / 按任意键 开始无尽模式</div>
+      <div class="title-start" id="btn-open-levels" style="color:#ffcc00; cursor:pointer; pointer-events:auto; margin-top: 10px; text-shadow: 0 0 15px #ffcc00; font-size: 16px;">
         ▶ 挑战关卡模式 ◀
       </div>
 
       <!-- 关卡选择面板 -->
       <div id="level-modal" style="display: none; position: absolute; inset: 0; background: rgba(0,0,0,0.85); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(5px); pointer-events: auto;">
-        <div style="background: #0c0818; border: 1px solid #ffcc00; padding: 30px; border-radius: 12px; width: 600px; max-width: 90vw;">
+        <div style="background: #0c0818; border: 1px solid #ffcc00; padding: 20px; border-radius: 12px; width: 600px; max-width: 90vw; max-height: 85vh; display: flex; flex-direction: column;">
           <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
             <h3 style="color: #ffcc00; letter-spacing: 2px;">选择挑战关卡</h3>
             <div id="btn-close-levels" style="color: #888; cursor: pointer; font-size: 20px;">✕</div>
@@ -103,10 +103,10 @@
 
       <!-- 排行榜弹窗 -->
       <div id="leaderboard-modal" style="display: none; position: absolute; inset: 0; background: rgba(0,0,0,0.85); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(5px); pointer-events: auto;">
-        <div style="background: #0c0818; border: 1px solid #ffcc00; padding: 30px; border-radius: 12px; width: 600px; max-width: 90vw;">
+        <div style="background: #0c0818; border: 1px solid #ffcc00; padding: 20px; border-radius: 12px; width: 90%; max-width: 600px;">
           <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
             <h3 style="color: #ffcc00; letter-spacing: 2px;">🏆 排行榜</h3>
-            <div id="btn-close-leaderboard" style="color: #888; cursor: pointer; font-size: 20px;">✕</div>
+            <div id="btn-close-leaderboard" style="color: #ff5a7a; cursor: pointer; font-size: 24px; font-weight: bold; padding: 10px; margin: -10px; pointer-events: auto; z-index: 10;">✕</div>
           </div>
           <div style="display: flex; gap: 12px; margin-bottom: 20px;">
             <button class="upgrade-btn" id="lb-tab-endless" style="flex: 1;">无尽模式</button>
@@ -224,6 +224,12 @@
     
     <!-- 动画圈圈 -->
     <div style="width: 40px; height: 40px; border: 4px solid rgba(90, 240, 255, 0.2); border-top-color: #5ae8ff; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+  </div>
+
+  <!-- 竖屏强制提示 -->
+  <div id="orientation-warning" style="display: none;">
+    <div style="font-size: 50px; margin-bottom: 20px; animation: spin 2s infinite;">📱</div>
+    <div>请旋转手机至横屏游玩</div>
   </div>
 
   <!-- 动画样式 -->

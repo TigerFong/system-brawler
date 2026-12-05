@@ -6,8 +6,8 @@
   const dom   = DB.dom;
   const W     = CFG.W;
   const H     = CFG.H;
-  const VW    = CFG.VIEW_W;
-  const VH    = CFG.VIEW_H;
+  let VW      = CFG.VIEW_W;
+  let VH      = CFG.VIEW_H;
 
   let highestScore = 0;
   let sysPoints = 0;
@@ -791,6 +791,17 @@
   }
 
   function startGame() {
+    // 📱 手机端尝试全屏（必须在用户点击时触发）
+    if (('ontouchstart' in window) || (navigator.maxTouchPoints > 0)) {
+      const docEl = document.documentElement;
+      if (docEl.requestFullscreen) docEl.requestFullscreen().catch(()=>{});
+      else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
+      // 尝试锁定横屏 (部分安卓浏览器支持)
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock('landscape').catch(()=>{});
+      }
+    }
+
     hideTitle(); resetWorld(true); 
     state.gameMode = 'endless'; 
     state.mode = currentMode; 
@@ -1316,7 +1327,26 @@
 
   /* ==================== 初始化与缩放 ==================== */
   function resize() {
-    const s = Math.min(window.innerWidth / VW, window.innerHeight / VH);
+    const winW = window.innerWidth;
+    const winH = window.innerHeight;
+    const ratio = winW / winH;
+    
+    // 以高度 720 为基准，根据屏幕实际比例动态计算需要的宽度
+    VH = 720;
+    VW = VH * ratio;
+    
+    // 如果屏幕比较方（比如平板），限制最小宽度，防止视野变得太窄
+    if (VW < 1280) {
+      VW = 1280;
+      VH = 1280 / ratio;
+    }
+
+    // 动态设置 DOM 尺寸
+    dom.stage.style.width = VW + 'px';
+    dom.stage.style.height = VH + 'px';
+    
+    // 按高度等比缩放
+    const s = winH / VH; 
     dom.stage.style.transform = `scale(${s})`;
   }
   window.addEventListener('resize', resize);
@@ -1417,15 +1447,47 @@
       });
 
       window.addEventListener('touchstart', (e) => {
+        // 如果暂停，直接放行
         if (state.isPaused) return;
-        if (e.target.closest('#action-zone') || e.target.closest('#qte-zone') || e.target.closest('#joy-zone')) return;
-        if (e.target.closest('.mode-card') || e.target.closest('.title-start') || e.target.closest('#modal-layer') || e.target.closest('.title-action-btn') || e.target.closest('.tutorial-btn')) return;
 
-        if (state.scene === 'title') { startGame(); return; }
-        if (state.scene === 'gameover') { if (state.gameOverLock <= 0) backToTitle(); return; }
-        if (state.tutorial.active && state.tutorial.step === 8) { backToTitle(); return; }
+        // 1. 如果点击的是任何 UI 元素或弹窗，直接放行交给浏览器处理
+        const isUI = e.target.closest('button') || 
+                     e.target.closest('input') || 
+                     e.target.closest('canvas') === null && e.target.closest('#stage') === null || // 不在 canvas 上
+                     e.target.closest('#title-screen') || 
+                     e.target.closest('#modal-layer') || 
+                     e.target.closest('#auth-modal') || 
+                     e.target.closest('#leaderboard-modal') || 
+                     e.target.closest('#level-modal') || 
+                     e.target.closest('#pause-screen') || 
+                     e.target.closest('#action-zone') || 
+                     e.target.closest('#qte-zone') || 
+                     e.target.closest('#joy-zone');
 
+        if (isUI) {
+          return; // 放行，不阻止默认行为，不触发游戏逻辑
+        }
+
+        // 2. 点到了非 UI（即背景或游戏画面），处理游戏逻辑
+        if (state.scene === 'title') { 
+          startGame(); 
+          e.preventDefault(); // 阻止屏幕缩放或滑动
+          return; 
+        }
+        if (state.scene === 'gameover') { 
+          if (state.gameOverLock <= 0) backToTitle(); 
+          e.preventDefault();
+          return; 
+        }
+        if (state.tutorial.active && state.tutorial.step === 8) { 
+          backToTitle(); 
+          e.preventDefault();
+          return; 
+        }
+
+        // 3. 游戏内的触摸开火逻辑
         if (aimTouchId === null) {
+          e.preventDefault(); // 阻止游戏中的屏幕滚动
           const t = e.changedTouches[0];
           aimTouchId = t.identifier;
           const p = toWorld(t.clientX, t.clientY);
@@ -1436,9 +1498,18 @@
       }, { passive: false });
 
       window.addEventListener('touchmove', (e) => {
+        // 如果是在操作摇杆或瞄准，阻止屏幕滑动
         if (aimTouchId !== null || joyTouchId !== null) {
           e.preventDefault();
         }
+        
+        // 如果是在弹窗内部滑动，允许（不拦截）
+        const isUI = e.target.closest('#modal-layer') || 
+                     e.target.closest('#auth-modal') || 
+                     e.target.closest('#leaderboard-modal') || 
+                     e.target.closest('#level-modal');
+        if (isUI && aimTouchId === null) return;
+
         for (let i = 0; i < e.changedTouches.length; i++) {
           const t = e.changedTouches[i];
           if (t.identifier === joyTouchId) {

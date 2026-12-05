@@ -816,3 +816,58 @@ canvas.layer {
 @media (orientation: portrait) and (max-width: 768px) {
   #orientation-warning { display: flex !important; }
 }
+/* =========================================
+   移动端终极修复版 (覆盖之前的尺寸)
+   ========================================= */
+@media (max-width: 900px), (max-height: 700px) {
+  
+  /* 1. 摇杆放大：恢复到 130px，好操作 */
+  #joy-zone {
+    width: 130px !important;
+    height: 130px !important;
+    left: 4% !important;
+    bottom: 4% !important;
+  }
+  #joy-stick {
+    display: block !important;
+    width: 56px !important;
+    height: 56px !important;
+    left: 35px !important; /* (130-56)/2 = 37，微调居中 */
+    top: 35px !important;
+  }
+
+  /* 2. 能量条显示：恢复显示，缩小并挪到右上角 HP 下方 */
+  #energy-panel {
+    display: block !important; /* 之前被隐藏了，现在强制显示 */
+    position: absolute !important;
+    right: 15px !important;
+    top: 60px !important;  /* 放在血量条下方 */
+    bottom: auto !important; /* 取消原来的底部定位 */
+    transform: scale(0.65) !important; /* 缩小以节省空间 */
+    transform-origin: top right !important;
+  }
+
+  /* 3. QTE 虚拟键盘修复：居中偏上，缩小按钮，防止溢出 */
+  #qte-zone {
+    top: 25% !important; /* 往上挪，避开终端和底部技能 */
+    transform: translate(-50%, 0) !important;
+    width: 90vw !important;
+    max-width: 360px !important;
+    padding: 10px !important;
+    gap: 8px !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+  }
+  .qte-btn {
+    width: 44px !important;
+    height: 44px !important;
+    font-size: 16px !important;
+    margin: 0 !important;
+  }
+
+  /* 4. 保险起见，把底部终端稍微缩小一点点，给摇杆腾点视觉空间 */
+  #terminal {
+    width: 70vw !important; /* 终端占中间 70% */
+  }
+}

@@ -759,20 +759,3 @@ canvas.layer {
     display: none !important;
   }
 }
-@media (max-width: 900px), (max-height: 700px) {
-  /* 将摇杆区域扩大到整个左半屏，并彻底透明 */
-  #joy-zone {
-    position: absolute;
-    left: 0 !important;
-    bottom: 0 !important;
-    width: 50vw !important;
-    height: 100vh !important;
-    background: transparent !important;
-    border: none !important;
-    z-index: 50;
-  }
-  /* 隐藏那个蓝色的小圆球，让它完全无感 */
-  #joy-stick {
-    display: none !important;
-  }
-}

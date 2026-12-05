@@ -1445,9 +1445,9 @@
         e.preventDefault();
         const t = e.changedTouches[0];
         joyTouchId = t.identifier;
-        // 🌟 浮空摇杆：手指按下的位置，就是摇杆的中心点
-        joyCenterX = t.clientX;
-        joyCenterY = t.clientY;
+        const rect = joyZone.getBoundingClientRect();
+        joyCenterX = rect.left + rect.width / 2;
+        joyCenterY = rect.top + rect.height / 2;
         handleJoyMove(t.clientX, t.clientY);
       });
 

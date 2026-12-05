@@ -688,82 +688,13 @@ canvas.layer {
 #btn-tut-hack:hover { box-shadow: 0 0 15px rgba(255, 90, 122, 0.4); }
 
 /* =========================================
-   重新设计移动端 UI (更小、更靠边、更低调)
+   完整的移动端专属 CSS (粘贴在 style.css 最底部)
    ========================================= */
 
-/* 1. 摇杆：缩小并降低透明度，移到更左下角 */
-#joy-zone {
-  width: 90px !important;
-  height: 90px !important;
-  left: 2% !important;
-  bottom: 2% !important;
-  background: rgba(255,255,255,0.03) !important;
-  border: 1px solid rgba(90,240,255,0.2) !important;
-}
-#joy-stick {
-  width: 40px !important;
-  height: 40px !important;
-  left: 25px !important;
-  top: 25px !important;
-  background: rgba(90, 240, 255, 0.3) !important;
-  box-shadow: 0 0 10px rgba(90,240,255,0.5) !important;
-}
+/* 针对触屏设备及小屏幕 (宽度 <= 900 或 高度 <= 700) */
+@media (max-width: 900px), (max-height: 700px), (pointer: coarse) {
 
-/* 2. 右侧操作区：往下、往右靠，不要挡视线 */
-#action-zone {
-  right: 2% !important;
-  bottom: 5% !important;
-  gap: 8px !important;
-}
-
-/* 3. 所有小按钮统一缩小 */
-.mob-btn {
-  width: 44px !important;
-  height: 44px !important;
-  font-size: 14px !important;
-  background: rgba(0,0,0,0.3) !important; /* 半透明，不再纯黑 */
-  border: 1px solid rgba(255,255,255,0.2) !important;
-}
-
-/* 4. 技能键（SHIFT）：改小，平时低调，冷却时变暗 */
-.skill-btn {
-  width: 56px !important;
-  height: 56px !important;
-  border-color: rgba(255,204,0,0.5) !important;
-  color: rgba(255,204,0,0.8) !important;
-  box-shadow: none !important; /* 去掉刺眼的发光 */
-}
-.skill-btn:active {
-  background: rgba(255,204,0,0.3) !important;
-}
-
-/* 5. 四个大招键横排，放在技能键左侧 */
-#ult-zone {
-  display: flex !important;
-  flex-direction: row !important; /* 强制横排 */
-  gap: 6px !important;
-}
-
-/* 6. 终极技能就绪时的发光提示（可选，保留一点点特效） */
-.ult-btn[style*="rgba(90,240,255,0.3)"] {
-  box-shadow: 0 0 15px rgba(90,240,255,0.8) !important;
-}
-
-/* 7. 确保暂停按钮在最顶层 */
-#btn-pause {
-  z-index: 999 !important;
-}
-/* 手机端隐藏电脑版的能量槽，避免与手机按键重叠 */
-@media (max-width: 900px), (max-height: 700px) {
-  #energy-panel {
-    display: none !important;
-  }
-}
-/* =========================================
-   移动端适配 (恢复固定摇杆 + 横屏提示)
-   ========================================= */
-@media (max-width: 900px), (max-height: 700px) {
-  /* 横屏提示遮罩基础样式 */
+  /* 1. 竖屏强制遮罩 */
   #orientation-warning {
     position: fixed; inset: 0; z-index: 99999;
     background: #07060f; color: #5ae8ff;
@@ -772,102 +703,157 @@ canvas.layer {
     font-size: 20px; font-weight: bold; letter-spacing: 2px;
     font-family: monospace; text-shadow: 0 0 10px #5ae8ff;
   }
+
+  /* 2. 标题界面：紧凑自适应，防止溢出 */
+  #title-screen {
+    justify-content: flex-start !important;
+    padding: 15px 10px 110px 10px !important; /* 底部留白给终端 */
+    overflow-y: auto !important;
+  }
+  .title-big { font-size: 34px !important; letter-spacing: 6px !important; }
+  .title-sub { font-size: 11px !important; margin-top: 5px !important; }
   
-  /* 缩小右侧技能按钮，不再碍眼 */
-  #action-zone {
-    right: 2% !important;
-    bottom: 8% !important;
-    gap: 6px !important;
+  .mode-select { margin-top: 15px !important; margin-bottom: 15px !important; gap: 15px !important; }
+  .mode-card { width: 145px !important; padding: 10px !important; }
+  .mode-icon { font-size: 22px !important; margin-bottom: 2px !important; }
+  .mode-name { font-size: 14px !important; }
+  .mode-desc { font-size: 10px !important; }
+
+  /* 标题界面的按钮群自动换行居中 */
+  #title-screen > div[style*="display: flex"] {
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    margin-bottom: 15px !important;
   }
-  .mob-btn {
-    width: 46px !important;
-    height: 46px !important;
-    font-size: 14px !important;
-    background: rgba(0,0,0,0.4) !important;
-    border: 1px solid rgba(255,255,255,0.2) !important;
-  }
-  .skill-btn {
-    width: 58px !important;
-    height: 58px !important;
-    border-color: rgba(255,204,0,0.6) !important;
-    color: rgba(255,204,0,0.9) !important;
+  .title-action-btn { padding: 6px 12px !important; font-size: 11px !important; }
+  .tutorial-btn { padding: 6px 12px !important; font-size: 11px !important; }
+  .title-start { margin-top: 10px !important; font-size: 13px !important; }
+
+  /* 3. 游戏内 HUD */
+  /* 左上角暂停键 */
+  #btn-pause { padding: 6px 10px !important; font-size: 12px !important; top: 15px !important; left: 15px !important; }
+
+  /* 右上角血量：缩放 */
+  #hp-panel { 
+    transform: scale(0.8); 
+    transform-origin: top right; 
+    right: 15px !important; top: 15px !important; 
   }
 
-  /* 恢复原本的固定摇杆外观（稍微缩小一点点防挡视野） */
+  /* 能量条：恢复显示，放在血量下方 */
+  #energy-panel {
+    display: block !important; 
+    position: absolute !important;
+    right: 15px !important;
+    top: 60px !important; /* 紧挨着血量 */
+    bottom: auto !important; 
+    transform: scale(0.7) !important;
+    transform-origin: top right !important;
+  }
+  /* 隐藏电脑版底部的四个数字方块，避免占空间 */
+  #energy-slots { display: none !important; } 
+
+  /* 4. 移动端操作区 */
+  /* 摇杆：放大到 130px，非常好按 */
   #joy-zone {
-    width: 100px !important;
-    height: 100px !important;
-    left: 4% !important;
-    bottom: 4% !important;
+    width: 130px !important;
+    height: 130px !important;
+    left: 3% !important;
+    bottom: 3% !important;
     background: rgba(255,255,255,0.03) !important;
     border: 2px solid rgba(90,240,255,0.2) !important;
   }
   #joy-stick {
     display: block !important;
-    width: 46px !important;
-    height: 46px !important;
-    left: 25px !important;
-    top: 25px !important;
-    background: rgba(90, 240, 255, 0.4) !important;
-  }
-}
-
-/* 竖屏时显示提示 */
-@media (orientation: portrait) and (max-width: 768px) {
-  #orientation-warning { display: flex !important; }
-}
-/* =========================================
-   移动端终极修复版 (覆盖之前的尺寸)
-   ========================================= */
-@media (max-width: 900px), (max-height: 700px) {
-  
-  /* 1. 摇杆放大：恢复到 130px，好操作 */
-  #joy-zone {
-    width: 130px !important;
-    height: 130px !important;
-    left: 4% !important;
-    bottom: 4% !important;
-  }
-  #joy-stick {
-    display: block !important;
     width: 56px !important;
     height: 56px !important;
-    left: 35px !important; /* (130-56)/2 = 37，微调居中 */
+    left: 35px !important; 
     top: 35px !important;
+    background: rgba(90, 240, 255, 0.4) !important;
+    box-shadow: 0 0 10px rgba(90,240,255,0.5) !important;
   }
 
-  /* 2. 能量条显示：恢复显示，缩小并挪到右上角 HP 下方 */
-  #energy-panel {
-    display: block !important; /* 之前被隐藏了，现在强制显示 */
-    position: absolute !important;
-    right: 15px !important;
-    top: 60px !important;  /* 放在血量条下方 */
-    bottom: auto !important; /* 取消原来的底部定位 */
-    transform: scale(0.65) !important; /* 缩小以节省空间 */
-    transform-origin: top right !important;
-  }
-
-  /* 3. QTE 虚拟键盘修复：居中偏上，缩小按钮，防止溢出 */
-  #qte-zone {
-    top: 25% !important; /* 往上挪，避开终端和底部技能 */
-    transform: translate(-50%, 0) !important;
-    width: 90vw !important;
-    max-width: 360px !important;
-    padding: 10px !important;
+  /* 右侧技能按键 */
+  #action-zone {
+    right: 3% !important;
+    bottom: 5% !important;
     gap: 8px !important;
+  }
+  
+  /* 手机端按钮通用半透明样式 */
+  .mob-btn {
+    width: 46px !important;
+    height: 46px !important;
+    font-size: 15px !important;
+    background: rgba(0,0,0,0.4) !important;
+    border: 1px solid rgba(255,255,255,0.2) !important;
+  }
+  
+  /* 1234 横排 */
+  #ult-zone {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 6px !important;
+  }
+
+  /* 技能按钮（SHIFT） */
+  .skill-btn {
+    width: 60px !important;
+    height: 60px !important;
+    font-size: 15px !important;
+    border-color: rgba(255,204,0,0.6) !important;
+    color: rgba(255,204,0,0.9) !important;
+    box-shadow: none !important;
+  }
+
+  /* 5. 底部终端界面缩小 */
+  #terminal {
+    width: 65vw !important;
+    height: 80px !important;
+    bottom: 15px !important;
+    padding: 6px 10px !important;
+  }
+  .term-line { font-size: 10px !important; }
+
+  /* 6. QTE 虚拟键盘完美居中修复 */
+  #qte-zone {
+    top: 20% !important; /* 往上提，避开技能键 */
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: 90vw !important;
+    max-width: 380px !important;
+    padding: 12px !important;
+    gap: 10px !important;
     display: flex !important;
     flex-wrap: wrap !important;
     justify-content: center !important;
+    border-radius: 12px !important;
   }
   .qte-btn {
-    width: 44px !important;
-    height: 44px !important;
-    font-size: 16px !important;
+    width: 46px !important;
+    height: 46px !important;
+    font-size: 18px !important;
     margin: 0 !important;
+    border-color: #ff5a7a !important;
+    box-shadow: 0 0 10px rgba(255,90,122,0.3) !important;
   }
 
-  /* 4. 保险起见，把底部终端稍微缩小一点点，给摇杆腾点视觉空间 */
-  #terminal {
-    width: 70vw !important; /* 终端占中间 70% */
+  /* 7. 各种弹窗自适应手机屏幕 */
+  #modal-content, #level-modal > div, #leaderboard-modal > div, #auth-modal > div {
+    width: 92vw !important;
+    max-width: 600px !important;
+    max-height: 85vh !important;
+    padding: 20px !important;
+    overflow-y: auto !important;
+  }
+  
+  /* 扩大关闭按钮的点击区域 */
+  #modal-close, #btn-close-auth, #btn-close-levels, #btn-close-leaderboard {
+    padding: 10px !important;
+    margin: -10px !important;
+    top: 15px !important;
+    right: 15px !important;
+    font-size: 24px !important;
   }
 }
